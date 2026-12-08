@@ -41,6 +41,15 @@ class CoffeeVoteTests(unittest.TestCase):
         for coffee in COFFEES:
             self.assertIn(coffee["name"], [item["name"] for item in items])
 
+    def test_github_pages_entrypoint_is_static_and_includes_demo_data(self):
+        project_dir = Path(__file__).resolve().parents[1]
+        page = (project_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-static-demo="true"', page)
+        self.assertIn('src="./static/js/script.js"', page)
+        self.assertNotIn("{{ url_for", page)
+        for coffee in COFFEES:
+            self.assertIn(coffee["name"], page)
+
     def test_vote_increments_exactly_once_and_returns_current_item(self):
         response = self.client.post("/items/3/vote")
         self.assertEqual(response.status_code, 200)

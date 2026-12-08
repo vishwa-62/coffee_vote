@@ -6,6 +6,10 @@
   const toastRegion = document.querySelector("#toast-region");
   const themeToggle = document.querySelector("#theme-toggle");
   const themeStorageKey = "coffeevote-theme";
+  const staticDemo = document.documentElement.dataset.staticDemo === "true";
+  const demoItemsNode = document.querySelector("#static-demo-items");
+  const demoVotesKey = "coffeevote-demo-votes";
+  const demoItems = staticDemo ? JSON.parse(demoItemsNode.textContent) : [];
   let coffees = [];
   let toastTimer;
 
@@ -42,10 +46,11 @@
     grid.innerHTML = coffees.map((coffee, index) => {
       const percent = total ? (coffee.votes / total) * 100 : 0;
       const isLeader = total > 0 && index === 0;
+      const imagePath = staticDemo ? `./static/images/${escapeHtml(coffee.image)}` : `/static/images/${escapeHtml(coffee.image)}`;
       return `
         <article class="coffee-card${isLeader ? " is-leader" : ""}" data-coffee-id="${coffee.id}">
           <div class="card-image-wrap">
-            <img class="coffee-image" src="/static/images/${escapeHtml(coffee.image)}" alt="${escapeHtml(coffee.name)} coffee" loading="lazy">
+            <img class="coffee-image" src="${imagePath}" alt="${escapeHtml(coffee.name)} coffee" loading="lazy">
             <span class="rank-pill">#${index + 1} PICK</span>
             ${isLeader ? '<span class="popular-badge"><span aria-hidden="true">♛</span> MOST POPULAR</span>' : ""}
           </div>
@@ -91,6 +96,24 @@
   }
 
   async function loadCoffees() {
+    if (staticDemo) {
+      try {
+        const savedVotes = JSON.parse(localStorage.getItem(demoVotesKey) || "{}");
+        if (!savedVotes || typeof savedVotes !== "object" || Array.isArray(savedVotes)) {
+          throw new Error("Saved preview votes are invalid.");
+        }
+        mergeCoffees(demoItems.map((coffee) => ({
+          ...coffee,
+          votes: Number.isSafeInteger(savedVotes[coffee.id]) && savedVotes[coffee.id] >= 0
+            ? savedVotes[coffee.id]
+            : 0,
+        })));
+      } catch (error) {
+        mergeCoffees(demoItems);
+        notify("Could not read saved preview votes. This browser may block local storage.", "error");
+      }
+      return;
+    }
     const response = await fetch("/items", { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("Could not load the coffee menu.");
     mergeCoffees(await response.json());
@@ -100,6 +123,20 @@
     const button = event.target.closest("[data-vote-id]");
     if (!button) return;
     const itemId = button.dataset.voteId;
+    if (staticDemo) {
+      const updatedVotes = Object.fromEntries(coffees.map((coffee) => [coffee.id, coffee.votes]));
+      updatedVotes[itemId] = (updatedVotes[itemId] || 0) + 1;
+      try {
+        localStorage.setItem(demoVotesKey, JSON.stringify(updatedVotes));
+        mergeCoffees(coffees.map((coffee) => coffee.id === Number(itemId)
+          ? { ...coffee, votes: updatedVotes[itemId] }
+          : coffee));
+        notify("Demo vote saved in this browser. Run Flask for shared SQLite voting.");
+      } catch (_error) {
+        notify("Could not save your demo vote because browser storage is unavailable.", "error");
+      }
+      return;
+    }
     try {
       const response = await fetch(`/items/${encodeURIComponent(itemId)}/vote`, {
         method: "POST",
@@ -149,7 +186,9 @@
     notify(error.message, "error");
   });
 
-  window.setInterval(() => {
-    loadCoffees().catch((error) => notify(error.message, "error"));
-  }, 15000);
+  if (!staticDemo) {
+    window.setInterval(() => {
+      loadCoffees().catch((error) => notify(error.message, "error"));
+    }, 15000);
+  }
 })();

@@ -46,6 +46,10 @@ Browser (HTML/CSS/JavaScript)
 
 The browser initially loads the menu and periodically synchronizes it. Each click sends its own vote request. The API returns the updated database row; the UI only accepts vote counts that do not move backwards when responses arrive out of order.
 
+### GitHub Pages preview
+
+The root `index.html` makes the app render on GitHub Pages, which cannot run Flask or SQLite. Its preview clearly identifies votes as browser-local and persists them in that browser's local storage. For shared votes backed by SQLite, run the Flask application using the instructions above or deploy the Flask backend to a Python host.
+
 ## Database schema
 
 | Column | Type | Constraints |
