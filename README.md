@@ -98,7 +98,7 @@ With the dependencies installed, run:
 python -m unittest discover -s tests -v
 ```
 
-The tests cover all six initial coffees and the homepage, exact vote increments, unknown IDs, 100 concurrent votes, persistence through app reinitialization, and descending leaderboard sorting. **Latest local test result:** 6 tests passed, including all 100 concurrent POST requests.
+The tests cover all six initial coffees and the homepage, the GitHub Pages entry point, exact vote increments, unknown IDs, 100 concurrent votes, persistence through app reinitialization, and descending leaderboard sorting. **Latest local test result:** 7 tests passed, including all 100 concurrent POST requests.
 
 Responsive behavior was also checked in the integrated browser at 607px and 390px viewport widths; both layouts had no horizontal overflow. The theme toggle and live vote updates were also verified in-browser. To capture a replacement screenshot, run the app, open it in a browser at desktop size, and save a PNG as `screenshots/coffeevote-application.png`.
 
