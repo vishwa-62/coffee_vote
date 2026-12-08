@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f4ed">
+    <meta name="description" content="Taste the conversation. Vote for your favourite coffee and watch the live CoffeeVote leaderboard.">
+    <title>CoffeeVote — Sip. Vote. Discover.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav-shell" aria-label="Main navigation">
+        <a class="brand" href="/" aria-label="CoffeeVote home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M7 12h16v8a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7v-8Z" stroke="currentColor" stroke-width="2"/><path d="M23 15h2a3.5 3.5 0 1 1 0 7h-3M11 5c0 2 2 2 2 4m5-4c0 2-2 2-2 4M5 30h22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <span>Coffee<span class="brand-light">Vote</span></span>
+        </a>
+        <div class="nav-links">
+          <a href="#coffees">The coffees</a>
+          <a href="#leaderboard">Leaderboard</a>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle colour theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.6 8.6 0 1 0 20.2 15.1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero page-shell">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> A COMMUNITY OF COFFEE LOVERS</p>
+          <h1>Sip. Vote. Discover<br><span>Your Favourite Coffee.</span></h1>
+          <p class="hero-description">Every cup has a story. Cast your vote, find your people, and help crown the coffee that brings us all to the table.</p>
+          <a class="primary-link" href="#coffees">Find your cup <span aria-hidden="true">↗</span></a>
+          <div class="hero-social-proof">
+            <span class="avatar-stack" aria-hidden="true"><span>J</span><span>M</span><span>A</span><span>+</span></span>
+            <span>Loved by coffee people everywhere</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-image-frame">
+            <img src="{{ url_for('static', filename='images/latte.jpg') }}" alt="Freshly made coffee topped with artful foam" fetchpriority="high">
+          </div>
+          <div class="hero-stamp" aria-label="Made for coffee lovers">
+            <span class="stamp-top">MADE FOR</span>
+            <span class="stamp-icon" aria-hidden="true">☕</span>
+            <span class="stamp-bottom">COFFEE LOVERS</span>
+          </div>
+          <div class="hero-caption"><span class="caption-dot"></span> GOOD COFFEE. GOOD COMPANY.</div>
+        </div>
+        <div class="hero-decoration" aria-hidden="true">✳</div>
+      </section>
+
+      <section class="stats page-shell" aria-label="Community coffee stats">
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-coffee" aria-hidden="true">☕</span>
+          <div><p class="stat-label">COMMUNITY VOTES</p><p class="stat-value" id="total-votes">—</p></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon stat-icon-varieties" aria-hidden="true">✳</span>
+          <div><p class="stat-label">COFFEE VARIETIES</p><p class="stat-value" id="variety-count">6 <span>to explore</span></p></div>
+        </article>
+        <article class="stat-card stat-leader-card">
+          <span class="stat-icon stat-icon-leader" aria-hidden="true">♛</span>
+          <div><p class="stat-label">COMMUNITY FAVOURITE</p><p class="stat-value" id="leading-coffee">Waiting for votes</p></div>
+        </article>
+      </section>
+
+      <section class="coffee-section page-shell" id="coffees">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR NEXT FAVOURITE</p>
+            <h2>Meet the <em>contenders.</em></h2>
+          </div>
+          <p class="section-aside">One cup, one vote. Which coffee gets yours?</p>
+        </div>
+        <div class="coffee-grid" id="coffee-grid" aria-live="polite" aria-busy="true">
+          <p class="loading-message">Preparing your coffee menu…</p>
+        </div>
+      </section>
+
+      <section class="leaderboard-section" id="leaderboard">
+        <div class="page-shell leaderboard-layout">
+          <div class="leaderboard-intro">
+            <p class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> THE PEOPLE HAVE SPOKEN</p>
+            <h2>Every vote<br>tells a <em>story.</em></h2>
+            <p>Follow the favourites as the community decides what belongs in the perfect cup.</p>
+            <div class="live-label"><span></span> LIVE LEADERBOARD</div>
+          </div>
+          <div class="leaderboard-panel">
+            <div class="leaderboard-header">
+              <span>THE RANKING</span>
+              <span class="leaderboard-updated"><span></span> UPDATING LIVE</span>
+            </div>
+            <ol class="leaderboard-list" id="leaderboard-list" aria-live="polite">
+              <li class="loading-message">Loading the leaderboard…</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer page-shell">
+      <a class="brand footer-brand" href="/" aria-label="CoffeeVote home"><span class="brand-mark" aria-hidden="true">☕</span><span>Coffee<span class="brand-light">Vote</span></span></a>
+      <p>Made with care, and a little caffeine.</p>
+      <span>© <span id="current-year"></span> CoffeeVote</span>
+    </footer>
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
